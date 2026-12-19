@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">مقتنياتي</string>
+
+    <string name="tab_items">المقتنيات</string>
+    <string name="tab_people">الناس</string>
+    <string name="tab_settings">الإعدادات</string>
+
+    <string name="home_title">مقتنياتي</string>
+    <string name="home_sub">سجل اللي مسلّفه، ومين واخد إيه</string>
+    <string name="stat_out">مع الناس</string>
+    <string name="stat_returned">رجعت</string>
+    <string name="stat_damaged">باظت</string>
+    <string name="stat_late">متأخرة</string>
+    <string name="stat_all">الإجمالي</string>
+
+    <string name="search_hint">دوّر على حاجة أو اسم</string>
+    <string name="filter_all">الكل</string>
+    <string name="filter_out">مع الناس</string>
+    <string name="filter_returned">رجعت</string>
+    <string name="filter_damaged">باظت</string>
+
+    <string name="empty_title">مفيش مقتنيات لسه</string>
+    <string name="empty_body">دوس على + وسجّل أول حاجة سلّفتها</string>
+    <string name="empty_filtered">مفيش حاجة بالفلتر ده</string>
+
+    <string name="add_item">سجّل حاجة</string>
+    <string name="new_item">مقتنية جديدة</string>
+    <string name="edit_item">تعديل المقتنية</string>
+
+    <string name="field_name">اسم الحاجة</string>
+    <string name="field_name_hint">شنيور، هيلتي، شاكوش…</string>
+    <string name="field_category">النوع</string>
+    <string name="cat_tools">أدوات</string>
+    <string name="cat_devices">أجهزة</string>
+    <string name="cat_supplies">مستلزمات</string>
+    <string name="cat_other">تاني</string>
+    <string name="field_borrower">مين واخدها</string>
+    <string name="field_borrower_hint">اسم الشخص</string>
+    <string name="field_phone">رقم الموبايل (اختياري)</string>
+    <string name="field_place">من فين اتاخدت</string>
+    <string name="place_home">البيت</string>
+    <string name="place_work">الشركة</string>
+    <string name="place_other">مكان تاني</string>
+    <string name="field_place_other">اكتب المكان</string>
+    <string name="field_date_out">تاريخ الاستلاف</string>
+    <string name="field_date_due">تاريخ الرجوع المتوقع (اختياري)</string>
+    <string name="field_note">ملاحظات</string>
+    <string name="note_hint">أي تفاصيل تحب تفتكرها</string>
+
+    <string name="save">حفظ</string>
+    <string name="delete">حذف</string>
+    <string name="cancel">إلغاء</string>
+    <string name="clear">مسح</string>
+
+    <string name="status_out">معاه</string>
+    <string name="status_returned">رجعت</string>
+    <string name="status_damaged">باظت</string>
+    <string name="mark_returned">رجعت</string>
+    <string name="mark_damaged">باظت</string>
+    <string name="mark_out">رجّعها «معاه»</string>
+    <string name="edit">تعديل</string>
+    <string name="overdue">متأخرة</string>
+
+    <string name="due_on">الرجوع: %1$s</string>
+    <string name="taken_on">اتاخدت: %1$s</string>
+    <string name="from_place">من: %1$s</string>
+    <string name="borrower_label">مين واخدها: %1$s</string>
+    <string name="saved">اتحفظت</string>
+    <string name="deleted">اتحذفت</string>
+
+    <string name="confirm_delete_title">تحذف «%1$s»؟</string>
+    <string name="confirm_delete_body">الحذف مش بيرجع. لو الحاجة رجعت عندك استخدم «رجعت» بدل الحذف.</string>
+    <string name="yes_delete">احذف</string>
+
+    <string name="people_title">الناس</string>
+    <string name="people_sub">مين معاه إيه</string>
+    <string name="person_items">معاه %1$d مقتنيات</string>
+    <string name="person_item_one">معاه مقتنية واحدة</string>
+    <string name="person_late">فيه %1$d متأخرة</string>
+    <string name="people_empty">لسه محدش واخد حاجة</string>
+
+    <string name="settings_title">الإعدادات</string>
+    <string name="update_section">تحديث التطبيق</string>
+    <string name="update_current">النسخة الحالية: %1$s</string>
+    <string name="update_check">دوّر على تحديث</string>
+    <string name="update_checking">بيدوّر…</string>
+    <string name="update_none">إنت على آخر نسخة</string>
+    <string name="update_available">فيه نسخة جديدة %1$s</string>
+    <string name="update_download">نزّل وثبّت</string>
+    <string name="update_downloading">بينزّل… %1$d%%</string>
+    <string name="update_failed">معرفتش أتأكد من التحديث. جرّب تاني بعدين.</string>
+    <string name="update_install_blocked">محتاج تسمح للتطبيق إنه يثبّت تطبيقات</string>
+
+    <string name="backup_section">النسخة الاحتياطية</string>
+    <string name="backup_body">صدّر كل المقتنيات في ملف، أو استوردها على تليفون تاني.</string>
+    <string name="backup_export">صدّر نسخة</string>
+    <string name="backup_import">استورد نسخة</string>
+    <string name="backup_done">اتصدّرت %1$d مقتنية</string>
+    <string name="backup_import_done">اتضافت %1$d مقتنية</string>
+    <string name="backup_import_none">الملف مفيهوش مقتنيات</string>
+    <string name="backup_failed">الملف مش مقروء</string>
+
+    <string name="about_section">عن التطبيق</string>
+    <string name="about_body">مقتنياتي بيسجّل اللي مسلّفه لأي حد: مين واخد إيه، اتاخدت من فين، وهل رجعت ولا لسه.</string>
+    <string name="about_github">الصفحة على GitHub</string>
+    <string name="version_label">نسخة %1$s</string>
+
+    <string name="required_name">اكتب اسم الحاجة</string>
+    <string name="required_borrower">اكتب مين واخدها</string>
+    <string name="unknown">تاني</string>
+</resources>
