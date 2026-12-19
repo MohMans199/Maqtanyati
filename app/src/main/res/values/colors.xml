@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#EEF2F0</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="primary">#0B7A5E</color>
+    <color name="primary_dark">#06241B</color>
+    <color name="primary_container">#D9EDE5</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="gold">#E2B14E</color>
+    <color name="gold_soft">#FBF1DA</color>
+    <color name="text">#0C1411</color>
+    <color name="text_muted">#6C8078</color>
+    <color name="danger">#C9534D</color>
+    <color name="danger_soft">#FBE7E5</color>
+    <color name="info">#3E7FB0</color>
+    <color name="info_soft">#E4EEF7</color>
+    <color name="divider">#E1E8E4</color>
+    <color name="field_bg">#F6F9F7</color>
+    <color name="white">#FFFFFF</color>
+    <color name="transparent">#00000000</color>
+</resources>
