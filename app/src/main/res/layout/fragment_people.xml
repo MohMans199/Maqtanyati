@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_pad"
+    android:paddingEnd="@dimen/screen_pad">
+
+    <TextView
+        style="@style/Text.Title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/people_title"
+        android:textSize="28sp" />
+
+    <TextView
+        style="@style/Text.Muted"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:text="@string/people_sub" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/listPeople"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="14dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="96dp"
+        android:scrollbars="none" />
+
+    <TextView
+        android:id="@+id/tvPeopleEmpty"
+        style="@style/Text.Muted"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:paddingBottom="80dp"
+        android:text="@string/people_empty"
+        android:visibility="gone" />
+</LinearLayout>
