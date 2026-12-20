@@ -9,13 +9,17 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.text.Editable;
+import android.text.InputFilter;
 import android.text.InputType;
 import android.text.TextUtils;
+import android.text.TextWatcher;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -95,7 +99,8 @@ public class SettingsFragment extends Fragment {
         });
         binding.switchFinger.setOnCheckedChangeListener((button, checked) -> {
             if (rendering) return;
-            Prefs.get(requireContext()).edit().putBoolean(Prefs.KEY_LOCK_FINGER, checked).apply();
+            if (checked) enableFingerprint();
+            else disableFingerprint();
         });
         binding.rowPin.setOnClickListener(v -> changePin());
         binding.rowTimeout.setOnClickListener(v -> pickTimeout());
@@ -154,14 +159,34 @@ public class SettingsFragment extends Fragment {
         }
 
         boolean lock = Prefs.lockEnabled(requireContext());
-        binding.switchLock.setChecked(lock);
-        binding.switchFinger.setChecked(Prefs.fingerEnabled(requireContext()));
-        binding.tvPinState.setText(PinLock.hasPin(requireContext())
-                ? R.string.settings_pin_set : R.string.settings_pin_none);
+        boolean hasPin = PinLock.hasPin(requireContext());
         boolean fingerAvailable = FingerprintAuth.available(requireContext());
-        binding.rowFinger.setVisibility(fingerAvailable ? View.VISIBLE : View.GONE);
-        binding.rowFinger.setAlpha(lock ? 1f : 0.4f);
-        binding.switchFinger.setEnabled(lock);
+        boolean finger = Prefs.fingerEnabled(requireContext()) && fingerAvailable;
+
+        binding.switchLock.setChecked(lock);
+        binding.switchFinger.setChecked(finger);
+        binding.tvPinState.setText(hasPin ? R.string.settings_pin_set : R.string.settings_pin_none);
+
+        // صف البصمة ظاهر دايمًا: لو المستشعر مش متاح بنقول له السبب بدل ما نخبّي الصف
+        // (ده اللي خلاه يحس إن البصمة مش موجودة خالص).
+        binding.rowFinger.setVisibility(View.VISIBLE);
+        binding.rowFinger.setAlpha(fingerAvailable ? 1f : 0.4f);
+        binding.switchFinger.setEnabled(fingerAvailable);
+        if (!fingerAvailable) {
+            binding.tvFingerHint.setText(R.string.security_finger_unavailable);
+        } else if (finger) {
+            binding.tvFingerHint.setText(R.string.security_finger_on_hint);
+        } else {
+            binding.tvFingerHint.setText(R.string.security_finger_off_hint);
+        }
+
+        if (!lock && !hasPin) {
+            binding.tvSecurityStatus.setText(R.string.security_off);
+        } else if (finger) {
+            binding.tvSecurityStatus.setText(R.string.security_on_pin_finger);
+        } else {
+            binding.tvSecurityStatus.setText(R.string.security_on_pin);
+        }
         binding.switchNotify.setChecked(Prefs.notifyOverdue(requireContext()));
         binding.tvTimeout.setText(timeoutLabel(Prefs.lockTimeoutSeconds(requireContext())));
         rendering = false;
@@ -234,39 +259,7 @@ public class SettingsFragment extends Fragment {
     }
 
     private void promptNewPin(Done onDone, Done onCancel) {
-        Context context = requireContext();
-        LinearLayout box = new LinearLayout(context);
-        box.setOrientation(LinearLayout.VERTICAL);
-        int pad = (int) (20 * getResources().getDisplayMetrics().density);
-        box.setPadding(pad, pad / 2, pad, 0);
-        EditText first = pinField(context.getString(R.string.settings_pin_new));
-        EditText second = pinField(context.getString(R.string.settings_pin_repeat));
-        box.addView(first);
-        box.addView(second);
-
-        AlertDialog dialog = new AlertDialog.Builder(context)
-                .setTitle(R.string.settings_pin_set)
-                .setMessage(R.string.settings_pin_rule)
-                .setView(box)
-                .setNegativeButton(R.string.cancel, (d, w) -> onCancel.run())
-                .setPositiveButton(R.string.save, null)
-                .create();
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String a = first.getText() == null ? "" : first.getText().toString().trim();
-            String b = second.getText() == null ? "" : second.getText().toString().trim();
-            if (!PinLock.isValidFormat(a)) {
-                Toast.makeText(context, R.string.settings_pin_rule, Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (!a.equals(b)) {
-                Toast.makeText(context, R.string.settings_pin_mismatch, Toast.LENGTH_SHORT).show();
-                return;
-            }
-            PinLock.setPin(context, a);
-            dialog.dismiss();
-            onDone.run();
-        }));
-        dialog.show();
+        PinDialog.show(requireContext(), onDone::run, onCancel::run);
     }
 
     private EditText pinField(String hint) {
@@ -274,7 +267,62 @@ public class SettingsFragment extends Fragment {
         field.setHint(hint);
         field.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
         field.setMaxLines(1);
+        // نفس حد الرسالة بالظبط: مينفعش يكتب رقم زيادة عن الحد.
+        field.setFilters(new InputFilter[]{new InputFilter.LengthFilter(PinLock.MAX_DIGITS)});
         return field;
+    }
+
+    // ---- البصمة -----------------------------------------------------------
+
+    /** تفعيل البصمة: تأكيد بالبصمة الأول، وبعدها لو مفيش رمز بنطلبه، والقفل بيتفعّل معاها. */
+    private void enableFingerprint() {
+        if (!FingerprintAuth.available(requireContext())) {
+            Toast.makeText(requireContext(), R.string.security_finger_unavailable, Toast.LENGTH_LONG).show();
+            render();
+            return;
+        }
+        FingerprintAuth.prompt(requireContext(), new FingerprintAuth.Callback() {
+            @Override
+            public void onSuccess() {
+                main.post(() -> {
+                    if (binding == null) return;
+                    Prefs.get(requireContext()).edit()
+                            .putBoolean(Prefs.KEY_LOCK_FINGER, true)
+                            .putBoolean(Prefs.KEY_LOCK_ENABLED, true)
+                            .apply();
+                    LockState.reset();
+                    if (PinLock.hasPin(requireContext())) {
+                        render();
+                        Toast.makeText(requireContext(), R.string.security_finger_enabled, Toast.LENGTH_SHORT).show();
+                    } else {
+                        // البصمة لوحدها مش كفاية لو المستشعر رفض أو اليوم اللي بعده:
+                        // بنطلب رمز احتياطي عشان ما يقفلش نفسه بره.
+                        promptNewPin(() -> {
+                            Prefs.get(requireContext()).edit()
+                                    .putBoolean(Prefs.KEY_LOCK_ENABLED, true)
+                                    .putBoolean(Prefs.KEY_LOCK_FINGER, true)
+                                    .apply();
+                            render();
+                            Toast.makeText(requireContext(), R.string.security_finger_enabled, Toast.LENGTH_SHORT).show();
+                        }, SettingsFragment.this::render);
+                    }
+                });
+            }
+
+            @Override
+            public void onError(String message) {
+                main.post(() -> {
+                    if (binding == null) return;
+                    Toast.makeText(requireContext(), R.string.security_finger_not_confirmed, Toast.LENGTH_LONG).show();
+                    render();
+                });
+            }
+        });
+    }
+
+    private void disableFingerprint() {
+        Prefs.get(requireContext()).edit().putBoolean(Prefs.KEY_LOCK_FINGER, false).apply();
+        render();
     }
 
     private void pickTimeout() {

@@ -16,6 +16,7 @@ public final class Prefs {
     public static final String KEY_PIN_SALT = "pin_salt";
     public static final String KEY_LOCK_TIMEOUT = "lock_timeout_sec";
     public static final String KEY_NOTIFY_OVERDUE = "notify_overdue";
+    public static final String KEY_SECURITY_OFFERED = "security_offered";
 
     private Prefs() {
     }
@@ -49,6 +50,15 @@ public final class Prefs {
 
     public static int lockTimeoutSeconds(Context context) {
         return get(context).getInt(KEY_LOCK_TIMEOUT, 0);
+    }
+
+    /** هل عرضنا عليه تأمين التطبيق بعد أول تسجيل دخول؟ (مرة واحدة بس) */
+    public static boolean securityOffered(Context context) {
+        return get(context).getBoolean(KEY_SECURITY_OFFERED, false);
+    }
+
+    public static void markSecurityOffered(Context context) {
+        get(context).edit().putBoolean(KEY_SECURITY_OFFERED, true).apply();
     }
 
     public static boolean notifyOverdue(Context context) {

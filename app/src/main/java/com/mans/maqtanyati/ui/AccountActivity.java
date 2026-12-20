@@ -20,6 +20,9 @@ import com.mans.maqtanyati.data.Item;
 import com.mans.maqtanyati.data.ItemsRepository;
 import com.mans.maqtanyati.databinding.ActivityAccountBinding;
 import com.mans.maqtanyati.security.BaseActivity;
+import com.mans.maqtanyati.security.FingerprintAuth;
+import com.mans.maqtanyati.security.LockState;
+import com.mans.maqtanyati.security.PinLock;
 import com.mans.maqtanyati.util.Ar;
 import com.mans.maqtanyati.util.Prefs;
 
@@ -191,6 +194,60 @@ public class AccountActivity extends BaseActivity {
                 binding.tvAuthStatus.setText(result.message);
             } else {
                 binding.tvAuthStatus.setText(getString(R.string.account_sync_done, result.pushed, result.pulled));
+            }
+            maybeOfferSecurity();
+        });
+    }
+
+    /**
+     * أول ما يدخل بحساب: نعرض عليه تأمين التطبيق مرة واحدة.
+     * لحد دلوقتي كان الدخول بحساب جوجل بس، والتطبيق نفسه مفتوح لأي حد يمسك التليفون.
+     */
+    private void maybeOfferSecurity() {
+        if (isFinishing()) return;
+        if (PinLock.hasPin(this) && Prefs.lockEnabled(this)) return;
+        if (Prefs.securityOffered(this)) return;
+        if (!FingerprintAuth.available(this)) return;
+        Prefs.markSecurityOffered(this);
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.security_offer_title)
+                .setMessage(R.string.security_offer_body)
+                .setNegativeButton(R.string.security_offer_later, null)
+                .setPositiveButton(R.string.security_offer_yes, (d, w) -> confirmFingerprint())
+                .show();
+    }
+
+    private void confirmFingerprint() {
+        FingerprintAuth.prompt(this, new FingerprintAuth.Callback() {
+            @Override
+            public void onSuccess() {
+                Prefs.get(AccountActivity.this).edit()
+                        .putBoolean(Prefs.KEY_LOCK_FINGER, true)
+                        .putBoolean(Prefs.KEY_LOCK_ENABLED, true)
+                        .apply();
+                LockState.reset();
+                if (PinLock.hasPin(AccountActivity.this)) {
+                    Toast.makeText(AccountActivity.this, R.string.security_finger_enabled, Toast.LENGTH_LONG).show();
+                    render();
+                    return;
+                }
+                // البصمة محتاجة رمز احتياطي: لو المستشعر رفض في يوم يقدر يدخل.
+                PinDialog.show(AccountActivity.this, () -> {
+                    Prefs.get(AccountActivity.this).edit()
+                            .putBoolean(Prefs.KEY_LOCK_ENABLED, true)
+                            .putBoolean(Prefs.KEY_LOCK_FINGER, true)
+                            .apply();
+                    render();
+                    Toast.makeText(AccountActivity.this, R.string.security_finger_enabled, Toast.LENGTH_LONG).show();
+                }, () -> Prefs.get(AccountActivity.this).edit()
+                        .putBoolean(Prefs.KEY_LOCK_FINGER, false)
+                        .putBoolean(Prefs.KEY_LOCK_ENABLED, false)
+                        .apply());
+            }
+
+            @Override
+            public void onError(String message) {
+                Toast.makeText(AccountActivity.this, R.string.security_finger_not_confirmed, Toast.LENGTH_LONG).show();
             }
         });
     }

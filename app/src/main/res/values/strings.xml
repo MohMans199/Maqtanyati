@@ -167,8 +167,9 @@
     <string name="settings_pin_old">الرمز الحالي</string>
     <string name="settings_pin_new">الرمز الجديد</string>
     <string name="settings_pin_repeat">كرر الرمز</string>
-    <string name="settings_pin_rule">الرمز من ٤ لـ٦ أرقام</string>
+    <string name="settings_pin_rule">الرمز من ٤ لـ٨ أرقام (أرقام بس)</string>
     <string name="settings_pin_mismatch">الرمزين مش زي بعض</string>
+    <string name="settings_pin_short">الرمز قصير: ٤ أرقام على الأقل</string>
     <string name="settings_pin_wrong">الرمز غلط</string>
     <string name="settings_lock_timeout">يقفل بعد ما تسيب التطبيق</string>
     <string name="settings_timeout_now">فورًا</string>
@@ -202,4 +203,18 @@
     <string name="notify_channel">المتأخر</string>
     <string name="notify_channel_body">تنبيه بالمقتنيات اللي عدّى تاريخ رجوعها</string>
     <string name="notify_late_title">فيه %1$d مقتنيات متأخرة</string>
+    <string name="security_off">الحماية مقفولة — أي حد يمسك تليفونك يفتح التطبيق</string>
+    <string name="security_on_pin">مقفول برمز PIN</string>
+    <string name="security_on_pin_finger">مقفول برمز PIN وبصمة الإصبع</string>
+    <string name="security_finger_off_hint">فعّلها عشان تفتح التطبيق بصباعك بدل ما تكتب الرمز.</string>
+    <string name="security_finger_on_hint">البصمة شغالة، والرمز لسه شغال كبديل.</string>
+    <string name="security_finger_unavailable">مفيش بصمة مسجّلة على التليفون — سجّل بصمة من إعدادات التليفون الأول.</string>
+    <string name="security_finger_enabled">البصمة اتفعّلت</string>
+    <string name="security_finger_not_confirmed">البصمة ما اتأكدتش. جرّب تاني.</string>
+    <string name="security_offer_title">تأمّن مقتنياتك</string>
+    <string name="security_offer_body">دلوقتي التطبيق مفتوح لأي حد يمسك تليفونك. تحب تقفله ببصمة إصبعك؟</string>
+    <string name="security_offer_yes">فعّل البصمة</string>
+    <string name="security_offer_later">بعدين</string>
+    <string name="lock_wait_seconds">محاولات كتير غلط. جرّب تاني بعد %1$d ثانية</string>
+    <string name="lock_try_again">تقدر تجرّب تاني دلوقتي</string>
 </resources>

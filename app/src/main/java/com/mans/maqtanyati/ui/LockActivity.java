@@ -5,11 +5,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.CancellationSignal;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.InputFilter;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
-import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -27,7 +31,28 @@ public class LockActivity extends BaseActivity {
 
     private ActivityLockBinding binding;
     private CancellationSignal signal;
+    private final Handler handler = new Handler(Looper.getMainLooper());
     private int failures = 0;
+    private boolean countingDown = false;
+
+    private final Runnable countdown = new Runnable() {
+        @Override
+        public void run() {
+            int left = PinLock.lockedSecondsLeft(LockActivity.this);
+            if (left <= 0) {
+                countingDown = false;
+                binding.tvLockStatus.setText(R.string.lock_try_again);
+                binding.btnUnlock.setEnabled(true);
+                binding.etPin.setEnabled(true);
+                return;
+            }
+            countingDown = true;
+            binding.btnUnlock.setEnabled(false);
+            binding.etPin.setEnabled(false);
+            binding.tvLockStatus.setText(getString(R.string.lock_wait_seconds, left));
+            handler.postDelayed(this, 1000);
+        }
+    };
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -36,6 +61,10 @@ public class LockActivity extends BaseActivity {
         setContentView(binding.getRoot());
         setFinishOnTouchOutside(false);
 
+        // الحد الأقصى للرمز زي ما هو مكتوب في الرسالة بالظبط: ٨ أرقام.
+        binding.etPin.setFilters(new InputFilter[]{new InputFilter.LengthFilter(PinLock.MAX_DIGITS)});
+        binding.etPin.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+
         binding.btnUnlock.setOnClickListener(v -> tryPin());
         binding.etPin.setOnEditorActionListener((v, actionId, event) -> {
             tryPin();
@@ -43,6 +72,22 @@ public class LockActivity extends BaseActivity {
         });
         binding.btnFinger.setOnClickListener(v -> startFingerprint());
         binding.tvForgot.setOnClickListener(v -> forgotPin());
+        binding.etPin.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                if (countingDown) return;
+                binding.btnUnlock.setEnabled(PinLock.isValidFormat(s == null ? "" : s.toString()));
+            }
+        });
+        binding.btnUnlock.setEnabled(false);
 
         if (FingerprintAuth.available(this) && Prefs.fingerEnabled(this)) {
             binding.btnFinger.setVisibility(View.VISIBLE);
@@ -51,12 +96,14 @@ public class LockActivity extends BaseActivity {
             binding.btnFinger.setVisibility(View.GONE);
             binding.tvLockHint.setText(R.string.lock_pin_hint);
         }
-        binding.etPin.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
     }
 
     @Override
     protected void onStart() {
         super.onStart();
+        if (PinLock.lockedSecondsLeft(this) > 0) {
+            handler.post(countdown);
+        }
         if (FingerprintAuth.available(this) && Prefs.fingerEnabled(this)) {
             binding.getRoot().postDelayed(this::startFingerprint, 350);
         } else {
@@ -65,7 +112,7 @@ public class LockActivity extends BaseActivity {
     }
 
     private void startFingerprint() {
-        if (signal != null) return;
+        if (signal != null || countingDown) return;
         binding.tvLockStatus.setText(R.string.lock_finger_waiting);
         signal = FingerprintAuth.prompt(this, new FingerprintAuth.Callback() {
             @Override
@@ -84,8 +131,19 @@ public class LockActivity extends BaseActivity {
 
     private void tryPin() {
         String pin = binding.etPin.getText() == null ? "" : binding.etPin.getText().toString().trim();
-        if (PinLock.check(this, pin)) {
+        if (!PinLock.isValidFormat(pin)) {
+            binding.tvLockStatus.setText(R.string.settings_pin_rule);
+            return;
+        }
+        PinLock.Result result = PinLock.verify(this, pin);
+        if (result == PinLock.Result.OK) {
             unlock();
+            return;
+        }
+        if (result == PinLock.Result.LOCKED) {
+            binding.etPin.setText("");
+            binding.btnFinger.setVisibility(View.GONE);
+            handler.post(countdown);
             return;
         }
         failures++;
@@ -155,6 +213,7 @@ public class LockActivity extends BaseActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        handler.removeCallbacks(countdown);
         if (signal != null) {
             try {
                 signal.cancel();

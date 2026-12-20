@@ -13,7 +13,7 @@ if (hasGoogleServices) {
 
 /** النسخة من ملف واحد: ../version.properties */
 val ver = Properties().apply {
-    val f = rootProject.file("../version.properties")
+    val f = rootProject.file("version.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
@@ -85,6 +85,8 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+    // تخزين مشفّر لرمز الدخول (نفس اللي مصروفي بيستخدمه)
+    implementation("androidx.security:security-crypto:1.1.0-alpha06")
 
     // الحساب والمزامنة (نفس مكتبات مصروفي)
     implementation(platform("com.google.firebase:firebase-bom:33.4.0"))

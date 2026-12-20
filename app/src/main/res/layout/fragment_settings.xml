@@ -72,6 +72,14 @@
                     android:layout_height="wrap_content"
                     android:text="@string/settings_security" />
 
+                <TextView
+                    android:id="@+id/tvSecurityStatus"
+                    style="@style/Text.Muted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="@string/security_off" />
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -112,6 +120,13 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvFingerHint"
+                    style="@style/Text.Muted"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/security_finger_off_hint" />
 
                 <LinearLayout
                     android:id="@+id/rowPin"

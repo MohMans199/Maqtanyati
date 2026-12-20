@@ -183,4 +183,41 @@ public class ScreenshotTest {
         ShadowLooper.idleMainLooper();
         capture(controller, "4-form");
     }
+
+    /** شاشة القفل: الرمز والبصمة. */
+    @Test
+    public void lockScreen() throws Exception {
+        com.mans.maqtanyati.security.PinLock.setPin(context, "123456");
+        com.mans.maqtanyati.util.Prefs.get(context).edit()
+                .putBoolean(com.mans.maqtanyati.util.Prefs.KEY_LOCK_ENABLED, true).apply();
+        ActivityController<com.mans.maqtanyati.ui.LockActivity> controller =
+                Robolectric.buildActivity(com.mans.maqtanyati.ui.LockActivity.class).setup();
+        ShadowLooper.idleMainLooper();
+        capture(controller, "7-lock");
+    }
+
+    /** نافذة تحديد الرمز: الرسالة والحد اللي الخانة بتقبله لازم يتفقوا. */
+    @Test
+    public void pinDialog() throws Exception {
+        ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
+        ShadowLooper.idleMainLooper();
+        com.mans.maqtanyati.ui.PinDialog.show(controller.get(), null, null);
+        ShadowLooper.idleMainLooper();
+        android.app.Dialog dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        View box = dialog.getWindow().getDecorView();
+        box.measure(View.MeasureSpec.makeMeasureSpec(1233, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(2673, View.MeasureSpec.AT_MOST));
+        int h = Math.max(1, box.getMeasuredHeight());
+        box.layout(0, 0, 1233, h);
+        ShadowLooper.idleMainLooper();
+        Bitmap bitmap = Bitmap.createBitmap(1233, h, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        canvas.drawColor(0xFFEEF2F0);
+        box.draw(canvas);
+        File target = new File(OUT, "8-pin-dialog.png");
+        FileOutputStream out = new FileOutputStream(target);
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+        out.close();
+        System.out.println("screenshot: " + target.getAbsolutePath() + " " + target.length() + " bytes");
+    }
 }

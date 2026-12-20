@@ -43,12 +43,32 @@ public class LockAndDatesTest {
     }
 
     @Test
-    public void pinFormatIsFourToSixDigits() {
+    public void pinFormatIsFourToEightDigits() {
         assertTrue(PinLock.isValidFormat("1234"));
         assertTrue(PinLock.isValidFormat("123456"));
+        assertTrue("٨ أرقام مسموحة زي ما الرسالة بتقول", PinLock.isValidFormat("12345678"));
         assertFalse(PinLock.isValidFormat("123"));
-        assertFalse(PinLock.isValidFormat("1234567"));
+        assertFalse("٩ أرقام مرفوضة", PinLock.isValidFormat("123456789"));
         assertFalse(PinLock.isValidFormat("12a4"));
+    }
+
+    @Test
+    public void wrongAttemptsLockTheScreenForAWhile() {
+        PinLock.setPin(context, "1234");
+        for (int i = 0; i < 4; i++) {
+            assertEquals(PinLock.Result.WRONG, PinLock.verify(context, "9999"));
+        }
+        assertEquals("المحاولة الخامسة بتعمل تأخير", PinLock.Result.LOCKED, PinLock.verify(context, "9999"));
+        assertEquals("حتى الرمز الصح مرفوض وقت التأخير",
+                PinLock.Result.LOCKED, PinLock.verify(context, "1234"));
+        assertTrue(PinLock.lockedSecondsLeft(context) > 0);
+    }
+
+    @Test
+    public void thePinNeverLandsInThePlainSettingsFile() {
+        PinLock.setPin(context, "87654321");
+        assertTrue(PinLock.check(context, "87654321"));
+        assertEquals("مفيش أثر للرمز في الإعدادات العادية", "", Prefs.pinHash(context));
     }
 
     @Test
