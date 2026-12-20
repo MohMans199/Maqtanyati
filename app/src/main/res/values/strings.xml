@@ -88,7 +88,8 @@
     <string name="update_none">إنت على آخر نسخة</string>
     <string name="update_available">فيه نسخة جديدة %1$s</string>
     <string name="update_download">نزّل وثبّت</string>
-    <string name="update_downloading">بينزّل… %1$d%%</string>
+    <string name="update_downloading">بينزّل…</string>
+    <string name="update_downloading_percent">بينزّل… %1$d%%</string>
     <string name="update_failed">معرفتش أتأكد من التحديث. جرّب تاني بعدين.</string>
     <string name="update_install_blocked">محتاج تسمح للتطبيق إنه يثبّت تطبيقات</string>
 
@@ -109,4 +110,96 @@
     <string name="required_name">اكتب اسم الحاجة</string>
     <string name="required_borrower">اكتب مين واخدها</string>
     <string name="unknown">تاني</string>
+
+    <!-- الحساب -->
+    <string name="account_title">الحساب والمزامنة</string>
+    <string name="account_body">سجّل حساب عشان مقتنياتك تتزامن بين تليفونك وأي جهاز تاني، وتفضل محفوظة لو التليفون ضاع.</string>
+    <string name="account_signed_in_body">بياناتك على حسابك، وأي تعديل بيترفع للسحابة وبيظهر على الأجهزة التانية.</string>
+    <string name="account_email">الإيميل</string>
+    <string name="account_password">الباسورد</string>
+    <string name="account_sign_in">تسجيل دخول</string>
+    <string name="account_sign_up">حساب جديد</string>
+    <string name="account_google">الدخول بحساب جوجل</string>
+    <string name="account_forgot">نسيت الباسورد؟</string>
+    <string name="account_working">لحظة…</string>
+    <string name="account_verify_sent">بعتنا رابط تفعيل على إيميلك. فعّله عشان تقدر تسترجع الباسورد بعدين.</string>
+    <string name="account_email_first">اكتب إيميلك الأول</string>
+    <string name="account_reset_sent">بعتنا رابط استرجاع الباسورد على إيميلك</string>
+    <string name="account_verified">الإيميل متفعل ✓</string>
+    <string name="account_not_verified">الإيميل لسه مش متفعل — افتح الإيميل ودوس على رابط التفعيل</string>
+    <string name="account_never_synced">لسه ما اتعملتش مزامنة</string>
+    <string name="account_last_sync">آخر مزامنة: %1$s</string>
+    <string name="account_sync_now">زامن الآن</string>
+    <string name="account_sign_out">تسجيل خروج</string>
+    <string name="account_sign_out_body">بياناتك هتفضل محفوظة على حسابك، وهتختفي من التليفون لحد ما تسجّل دخول تاني. متأكد؟</string>
+    <string name="account_sync_done">تمت المزامنة: رفعنا %1$d ونزّلنا %2$d</string>
+    <string name="account_sync_failed">المزامنة مشتغلتش</string>
+    <string name="account_claimed">اتنقلت %1$d مقتنية لحسابك</string>
+    <string name="account_no_firebase">النسخة دي مش متظبّط فيها Firebase، فالحساب والمزامنة مش شغالين. البيانات محفوظة على التليفون عادي.</string>
+
+    <!-- القفل -->
+    <string name="lock_finger">البصمة</string>
+    <string name="lock_finger_hint">دوس على البصمة أو اكتب الرمز</string>
+    <string name="lock_pin_hint">اكتب رمز الدخول</string>
+    <string name="lock_pin">رمز الدخول</string>
+    <string name="lock_open">فتح</string>
+    <string name="lock_wrong_pin">الرمز غلط. جرّب تاني.</string>
+    <string name="lock_finger_waiting">حط صباعك على المستشعر</string>
+    <string name="lock_forgot">نسيت الرمز؟</string>
+    <string name="lock_forgot_title">فتح التطبيق</string>
+    <string name="lock_forgot_body">أكد إنك صاحب التليفون عشان تحدد رمز جديد</string>
+    <string name="lock_forgot_no_device_lock">التليفون مفيهوش قفل. لو مسحت الرمز، القفل هيتشال والبيانات هتفضل زي ما هي على التليفون وعلى حسابك.</string>
+    <string name="lock_reset_confirm">امسح القفل</string>
+
+    <!-- الإعدادات -->
+    <string name="settings_account">الحساب والمزامنة</string>
+    <string name="settings_account_none">مفيش حساب — دوس هنا عشان تسجّل وتزامن بياناتك</string>
+    <string name="settings_account_no_firebase">الحساب مش متاح في النسخة دي</string>
+    <string name="settings_account_signed">%1$s</string>
+    <string name="settings_sync_short">آخر مزامنة %1$s</string>
+    <string name="settings_security">القفل والأمان</string>
+    <string name="settings_lock">قفل التطبيق</string>
+    <string name="settings_finger">فتح بالبصمة</string>
+    <string name="settings_pin">رمز الدخول (PIN)</string>
+    <string name="settings_pin_none">مش متحدد</string>
+    <string name="settings_pin_set">متحدد</string>
+    <string name="settings_pin_change">تغيير الرمز</string>
+    <string name="settings_pin_old">الرمز الحالي</string>
+    <string name="settings_pin_new">الرمز الجديد</string>
+    <string name="settings_pin_repeat">كرر الرمز</string>
+    <string name="settings_pin_rule">الرمز من ٤ لـ٦ أرقام</string>
+    <string name="settings_pin_mismatch">الرمزين مش زي بعض</string>
+    <string name="settings_pin_wrong">الرمز غلط</string>
+    <string name="settings_lock_timeout">يقفل بعد ما تسيب التطبيق</string>
+    <string name="settings_timeout_now">فورًا</string>
+    <string name="settings_timeout_minute">دقيقة</string>
+    <string name="settings_timeout_five">٥ دقايق</string>
+    <string name="settings_lock_off_title">تقفل القفل؟</string>
+    <string name="settings_lock_off_body">لو قفلت القفل، أي حد يفتح التطبيق من تليفونك هيشوف المقتنيات. متأكد؟</string>
+    <string name="settings_lock_off">اقفل القفل</string>
+    <string name="settings_notify_late">نبّهني بالمتأخر</string>
+
+    <!-- التحديث -->
+    <string name="update_install">ثبّت التحديث</string>
+    <string name="update_bad_file">الملف اللي اتنزّل مش سليم. جرّب تاني.</string>
+
+    <!-- النسخة الاحتياطية -->
+    <string name="backup_import_title">الملف فيه %1$d مقتنية</string>
+    <string name="backup_mode_replace">استبدال الكل (يمسح الموجود)</string>
+    <string name="backup_mode_merge">إضافة للموجود</string>
+    <string name="backup_replace_done">اتستبدلت كل البيانات بـ%1$d مقتنية</string>
+
+    <!-- أفعال -->
+    <string name="action_call">اتصال</string>
+    <string name="action_whatsapp">واتساب</string>
+    <string name="pick_return_date">تاريخ الرجوع</string>
+    <string name="confirm_reopen_title">ترجّعها «معاه»؟</string>
+    <string name="confirm_reopen_body">تاريخ الرجوع اللي متسجل هيتشال، والحاجة هتتحسب معاه من جديد.</string>
+    <string name="confirm_damaged_title">تسجّل «%1$s» باظت؟</string>
+    <string name="confirm_damaged_body">الحالة هتتغير لـ«باظت» والتاريخ هيتسجل النهارده.</string>
+
+    <!-- التنبيه -->
+    <string name="notify_channel">المتأخر</string>
+    <string name="notify_channel_body">تنبيه بالمقتنيات اللي عدّى تاريخ رجوعها</string>
+    <string name="notify_late_title">فيه %1$d مقتنيات متأخرة</string>
 </resources>

@@ -70,6 +70,15 @@
                 android:text="شنيور، هيلتي" />
 
             <TextView
+                android:id="@+id/tvPersonHistory"
+                style="@style/Text.Muted"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <TextView
                 android:id="@+id/tvPersonLate"
                 style="@style/Text.Muted"
                 android:layout_width="wrap_content"

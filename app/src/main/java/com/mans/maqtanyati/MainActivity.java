@@ -1,27 +1,22 @@
 package com.mans.maqtanyati;
 
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.fragment.app.Fragment;
 
+import com.mans.maqtanyati.cloud.Cloud;
+import com.mans.maqtanyati.cloud.SyncManager;
 import com.mans.maqtanyati.databinding.ActivityMainBinding;
-import com.mans.maqtanyati.util.LocaleHelper;
+import com.mans.maqtanyati.security.BaseActivity;
 import com.mans.maqtanyati.ui.ItemFormActivity;
 import com.mans.maqtanyati.ui.ItemsFragment;
 import com.mans.maqtanyati.ui.PeopleFragment;
 import com.mans.maqtanyati.ui.SettingsFragment;
 
-public class MainActivity extends AppCompatActivity {
-
-    @Override
-    protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(LocaleHelper.wrap(newBase));
-    }
+public class MainActivity extends BaseActivity {
 
     /** Screens that reload their data when they come back into view. */
     public interface Refreshable {
@@ -35,7 +30,6 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
-        getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         setContentView(binding.getRoot());
 
         binding.bottomNav.setOnItemSelectedListener(item -> {
@@ -87,6 +81,10 @@ public class MainActivity extends AppCompatActivity {
         Fragment fragment = getSupportFragmentManager().findFragmentById(R.id.container);
         if (fragment instanceof Refreshable) {
             ((Refreshable) fragment).refresh();
+        }
+        // مزامنة صامتة كل ما التطبيق يرجع للمقدمة (لو فيه حساب ونت)
+        if (Cloud.available(this) && !Cloud.owner(this).equals(com.mans.maqtanyati.data.Item.OWNER_LOCAL)) {
+            SyncManager.syncQuietly(this);
         }
     }
 }

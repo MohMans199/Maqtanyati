@@ -115,7 +115,8 @@ public class MainActivityTest {
 
         RecyclerView people = activity.findViewById(R.id.listPeople);
         assertNotNull(people.getAdapter());
-        assertEquals(2, people.getAdapter().getItemCount());
+        // بس اللي معاهم حاجة دلوقتي
+        assertEquals(1, people.getAdapter().getItemCount());
     }
 
     @Test

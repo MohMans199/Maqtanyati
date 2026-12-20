@@ -3,30 +3,24 @@ package com.mans.maqtanyati.ui;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.Context;
-import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
-
 import com.mans.maqtanyati.R;
 import com.mans.maqtanyati.data.Item;
 import com.mans.maqtanyati.data.ItemsRepository;
 import com.mans.maqtanyati.databinding.ActivityItemFormBinding;
-import com.mans.maqtanyati.util.LocaleHelper;
+import com.mans.maqtanyati.cloud.Cloud;
+import com.mans.maqtanyati.cloud.SyncManager;
+import com.mans.maqtanyati.security.BaseActivity;
 import com.mans.maqtanyati.util.Ar;
 
 import java.util.Calendar;
 
 /** Add a belonging, or change one that is already saved. */
-public class ItemFormActivity extends AppCompatActivity {
-
-    @Override
-    protected void attachBaseContext(Context newBase) {
-        super.attachBaseContext(LocaleHelper.wrap(newBase));
-    }
+public class ItemFormActivity extends BaseActivity {
 
     public static final String EXTRA_ITEM_ID = "item_id";
 
@@ -49,9 +43,8 @@ public class ItemFormActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         binding = ActivityItemFormBinding.inflate(getLayoutInflater());
-        getWindow().getDecorView().setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         setContentView(binding.getRoot());
-        repository = new ItemsRepository(this);
+        repository = new ItemsRepository(this, Cloud.owner(this));
 
         itemId = getIntent().getLongExtra(EXTRA_ITEM_ID, -1L);
         if (itemId > 0) {
@@ -190,6 +183,7 @@ public class ItemFormActivity extends AppCompatActivity {
         } else {
             repository.update(item);
         }
+        SyncManager.syncQuietly(this);
         setResult(RESULT_OK);
         finish();
     }
@@ -202,6 +196,7 @@ public class ItemFormActivity extends AppCompatActivity {
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.yes_delete, (dialog, which) -> {
                     repository.delete(editing.id);
+                    SyncManager.syncQuietly(this);
                     setResult(RESULT_OK);
                     finish();
                 })

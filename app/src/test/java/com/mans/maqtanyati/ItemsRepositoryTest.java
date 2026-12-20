@@ -127,24 +127,26 @@ public class ItemsRepositoryTest {
         repository.insert(sample("قلم", "سارة", Item.STATUS_RETURNED));
 
         List<PersonGroup> people = repository.people(1700900000000L);
-        assertEquals(2, people.size());
+        // الشاشة بتعرض اللي معاهم حاجة دلوقتي بس
+        assertEquals(1, people.size());
         PersonGroup first = people.get(0);
         assertEquals("أحمد", first.name);
         assertEquals(2, first.openItems.size());
         assertEquals(1, first.lateCount);
-        PersonGroup second = people.get(1);
-        assertEquals("سارة", second.name);
-        assertEquals(0, second.openItems.size());
-        assertEquals(1, second.returnedCount);
     }
 
     @Test
-    public void deletesForGood() {
+    public void deleteHidesTheRowAndKeepsATombstoneForSync() {
         Item item = sample("شاكوش", "أحمد", Item.STATUS_OUT);
         repository.insert(item);
         assertEquals(1, repository.delete(item.id));
-        assertNull(repository.find(item.id));
+        // مخفية من الشاشات والعدّ
         assertEquals(0, repository.count());
+        assertEquals(0, repository.query(null, null).size());
+        // بس الصف باقي كشاهد حذف عشان الحذف يتزامن
+        Item tombstone = repository.find(item.id);
+        assertNotNull(tombstone);
+        assertTrue(tombstone.deleted);
     }
 
     @Test

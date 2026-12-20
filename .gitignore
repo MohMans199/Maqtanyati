@@ -6,3 +6,5 @@ local.properties
 .keys/
 .idea/
 *.iml
+app/google-services.json
+*.keystore

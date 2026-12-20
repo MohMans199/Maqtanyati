@@ -14,13 +14,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.mans.maqtanyati.MainActivity;
 import com.mans.maqtanyati.R;
+import com.mans.maqtanyati.cloud.Cloud;
 import com.mans.maqtanyati.data.Item;
 import com.mans.maqtanyati.data.ItemsRepository;
 import com.mans.maqtanyati.databinding.FragmentItemsBinding;
 
 import java.util.List;
 
-/** The main screen: what is out, what came back, and what is late. */
+/** The main screen: what is out, what came back, what is late and what broke. */
 public class ItemsFragment extends Fragment implements MainActivity.Refreshable {
 
     private FragmentItemsBinding binding;
@@ -38,7 +39,6 @@ public class ItemsFragment extends Fragment implements MainActivity.Refreshable 
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        repository = new ItemsRepository(requireContext());
         adapter = new ItemsAdapter(item -> ItemSheet.show(this, item, this::refresh));
         binding.list.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.list.setAdapter(adapter);
@@ -78,9 +78,19 @@ public class ItemsFragment extends Fragment implements MainActivity.Refreshable 
         refresh();
     }
 
+    private ItemsRepository repo() {
+        String owner = Cloud.owner(requireContext());
+        if (repository == null || !owner.equals(repository.owner())) {
+            if (repository != null) repository.close();
+            repository = new ItemsRepository(requireContext(), owner);
+        }
+        return repository;
+    }
+
     @Override
     public void refresh() {
-        if (binding == null || repository == null) return;
+        if (binding == null) return;
+        ItemsRepository repository = repo();
         String text = binding.etSearch.getText() == null ? "" : binding.etSearch.getText().toString();
         List<Item> items = repository.query(text, statusFilter);
         adapter.submit(items);
@@ -89,6 +99,7 @@ public class ItemsFragment extends Fragment implements MainActivity.Refreshable 
         binding.statOutValue.setText(String.valueOf(stats.out));
         binding.statReturnedValue.setText(String.valueOf(stats.returned));
         binding.statLateValue.setText(String.valueOf(stats.late));
+        binding.statDamagedValue.setText(String.valueOf(stats.damaged));
 
         boolean empty = items.isEmpty();
         binding.emptyState.setVisibility(empty ? View.VISIBLE : View.GONE);

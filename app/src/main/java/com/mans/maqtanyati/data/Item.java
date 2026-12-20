@@ -1,6 +1,7 @@
 package com.mans.maqtanyati.data;
 
 import java.util.Calendar;
+import java.util.UUID;
 
 /** One lent belonging: what it is, who has it, where it came from, and whether it came back. */
 public class Item {
@@ -18,7 +19,13 @@ public class Item {
     public static final String PLACE_WORK = "work";
     public static final String PLACE_OTHER = "other";
 
+    /** صاحب البيانات: "local" قبل تسجيل الدخول، أو uid الحساب بعد كده. */
+    public static final String OWNER_LOCAL = "local";
+
     public long id = 0L;
+    /** معرّف ثابت بين الأجهزة (بيتولد عند أول حفظ). */
+    public String uuid = "";
+    public String owner = OWNER_LOCAL;
     public String name = "";
     public String category = CAT_TOOLS;
     public String borrower = "";
@@ -32,6 +39,12 @@ public class Item {
     public String note = "";
     /** When it came back, or when it was reported damaged. */
     public Long dateClosed = null;
+    /** آخر تعديل (ملي ثانية). أساس حل التعارض بين الأجهزة. */
+    public long updatedAt = 0L;
+    /** محذوفة (شاهد حذف بيتزامن، مش بتظهر في الشاشات). */
+    public boolean deleted = false;
+    /** فيها تعديل لسه ما اترفعش للسحابة. */
+    public boolean dirty = false;
 
     public boolean isOpen() {
         return STATUS_OUT.equals(status);
@@ -54,10 +67,26 @@ public class Item {
         return isOpen() && hasDue() && startOfDay(dateDue) < startOfDay(now);
     }
 
+    /**
+     * عدد الأيام المتأخرة محسوب بالتقويم (مش بقسمة الملي ثانية على 86400000)
+     * عشان تغيير التوقيت الصيفي ما يقلّلش اليوم يوم.
+     */
     public int daysLate(long now) {
         if (!isLate(now)) return 0;
-        long diff = startOfDay(now) - startOfDay(dateDue);
-        return (int) Math.max(0, diff / 86400000L);
+        Calendar from = Calendar.getInstance();
+        from.setTimeInMillis(startOfDay(dateDue));
+        Calendar to = Calendar.getInstance();
+        to.setTimeInMillis(startOfDay(now));
+        int days = 0;
+        while (days < 3650) {
+            from.add(Calendar.DAY_OF_MONTH, 1);
+            if (!from.before(to)) {
+                days++;
+                break;
+            }
+            days++;
+        }
+        return days;
     }
 
     public void markReturned(long when) {
@@ -75,9 +104,15 @@ public class Item {
         dateClosed = null;
     }
 
+    public void ensureUuid() {
+        if (uuid == null || uuid.trim().isEmpty()) uuid = UUID.randomUUID().toString();
+    }
+
     public Item copy() {
         Item other = new Item();
         other.id = id;
+        other.uuid = uuid;
+        other.owner = owner;
         other.name = name;
         other.category = category;
         other.borrower = borrower;
@@ -89,6 +124,9 @@ public class Item {
         other.status = status;
         other.note = note;
         other.dateClosed = dateClosed;
+        other.updatedAt = updatedAt;
+        other.deleted = deleted;
+        other.dirty = dirty;
         return other;
     }
 

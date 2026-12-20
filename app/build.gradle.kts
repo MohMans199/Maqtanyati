@@ -5,7 +5,19 @@ plugins {
     id("com.android.application")
 }
 
-/** Signing values come from the environment first, then from a local (gitignored) properties file. */
+// Firebase يشتغل بس لما google-services.json يتحط في app/ (مش بيتحط في الريبو)
+val hasGoogleServices = file("google-services.json").exists()
+if (hasGoogleServices) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
+/** النسخة من ملف واحد: ../version.properties */
+val ver = Properties().apply {
+    val f = rootProject.file("../version.properties")
+    if (f.exists()) f.inputStream().use { load(it) }
+}
+
+/** بيانات التوقيع من متغيرات البيئة أولًا، وبعدين من ملف محلي (مش في الريبو). */
 fun signProp(key: String): String? {
     val env = System.getenv("MAQ_" + key.replace(Regex("([a-z])([A-Z])"), "$1_$2").uppercase())
     if (!env.isNullOrBlank()) return env
@@ -24,8 +36,14 @@ android {
         applicationId = "com.mans.maqtanyati"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = (ver.getProperty("androidVersionCode") ?: "1100").trim().toInt()
+        versionName = (ver.getProperty("androidVersionName") ?: "1.1.0").trim()
+        // معرّف عميل الويب بتاع Google في مشروع Firebase (نفس المشروع بتاع مصروفي).
+        // مش سر: الحماية في قواعد Firestore. بيتقرأ من gradle.properties أو بيقعد فاضي.
+        val googleClientId = (project.findProperty("googleClientId") as String?)
+            ?: (System.getenv("MAQ_GOOGLE_CLIENT_ID") ?: "")
+        buildConfigField("String", "GOOGLE_CLIENT_ID", "\"" + googleClientId + "\"")
+        buildConfigField("boolean", "FIREBASE_CONFIGURED", hasGoogleServices.toString())
     }
 
     signingConfigs {
@@ -54,6 +72,7 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 
     testOptions {
@@ -66,6 +85,15 @@ dependencies {
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.recyclerview:recyclerview:1.3.2")
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
+
+    // الحساب والمزامنة (نفس مكتبات مصروفي)
+    implementation(platform("com.google.firebase:firebase-bom:33.4.0"))
+    implementation("com.google.firebase:firebase-auth")
+    implementation("com.google.firebase:firebase-firestore")
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.12.2")

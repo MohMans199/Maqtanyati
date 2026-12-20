@@ -36,6 +36,9 @@ public final class UpdateChecker {
         public String versionName = "";
         public String notes = "";
         public String apkUrl = "";
+        /** "sha256:...." لو GitHub باعتها مع الملف. */
+        public String digest = "";
+        public long size = 0L;
     }
 
     private UpdateChecker() {
@@ -102,6 +105,8 @@ public final class UpdateChecker {
                         String url = asset.optString("browser_download_url", "");
                         if (name.toLowerCase(Locale.US).endsWith(".apk") && !url.isEmpty()) {
                             release.apkUrl = url;
+                            release.digest = asset.optString("digest", "");
+                            release.size = asset.optLong("size", 0L);
                             break;
                         }
                     }
@@ -152,6 +157,31 @@ public final class UpdateChecker {
             if (out != null) try { out.close(); } catch (Exception ignored) { }
             if (in != null) try { in.close(); } catch (Exception ignored) { }
             if (connection != null) connection.disconnect();
+        }
+    }
+
+    /** بصمة SHA-256 للملف اللي اتنزّل، عشان نتأكد إنه هو نفسه اللي على GitHub. */
+    public static String sha256(File file) throws Exception {
+        java.security.MessageDigest digest = java.security.MessageDigest.getInstance("SHA-256");
+        try (InputStream in = new java.io.FileInputStream(file)) {
+            byte[] buffer = new byte[16384];
+            int read;
+            while ((read = in.read(buffer)) > 0) digest.update(buffer, 0, read);
+        }
+        StringBuilder sb = new StringBuilder();
+        for (byte b : digest.digest()) sb.append(String.format(Locale.US, "%02x", b));
+        return sb.toString();
+    }
+
+    /** الملف لازم يكون ZIP سليم (الـAPK بيبدأ بـ PK) وحجمه معقول. */
+    public static boolean looksLikeApk(File file) {
+        if (file == null || !file.exists() || file.length() < 200 * 1024L) return false;
+        try (java.io.FileInputStream in = new java.io.FileInputStream(file)) {
+            byte[] head = new byte[4];
+            int read = in.read(head);
+            return read == 4 && head[0] == 'P' && head[1] == 'K';
+        } catch (Exception e) {
+            return false;
         }
     }
 
