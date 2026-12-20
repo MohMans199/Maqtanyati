@@ -40,7 +40,8 @@ public final class PinDialog {
         error.setTextColor(context.getResources().getColor(R.color.danger));
         error.setTextSize(13f);
         error.setPadding(0, pad / 2, 0, 0);
-        error.setText(R.string.settings_pin_rule);
+        // الرسالة الحمرا تحت مابتظهرش غير لما يكون فيه خطأ فعلي — مش سطر متكرر فوق وتحت.
+        error.setVisibility(android.view.View.GONE);
         box.addView(first);
         box.addView(second);
         box.addView(error);
@@ -56,7 +57,13 @@ public final class PinDialog {
 
             @Override
             public void afterTextChanged(Editable s) {
-                error.setText(problem(first, second));
+                int text = problem(first, second);
+                if (text == 0 || value(first).isEmpty()) {
+                    error.setVisibility(android.view.View.GONE);
+                } else {
+                    error.setText(text);
+                    error.setVisibility(android.view.View.VISIBLE);
+                }
             }
         };
         first.addTextChangedListener(watcher);
@@ -75,6 +82,7 @@ public final class PinDialog {
             int text = problem(first, second);
             if (text != 0) {
                 error.setText(text);
+                error.setVisibility(android.view.View.VISIBLE);
                 Toast.makeText(context, text, Toast.LENGTH_SHORT).show();
                 return;
             }

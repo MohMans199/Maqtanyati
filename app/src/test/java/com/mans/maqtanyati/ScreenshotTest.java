@@ -220,4 +220,45 @@ public class ScreenshotTest {
         out.close();
         System.out.println("screenshot: " + target.getAbsolutePath() + " " + target.length() + " bytes");
     }
+
+    /** نافذة الرمز لما يكون فيه خطأ فعلي: الرسالة الحمرا تحت بس. */
+    @Test
+    public void pinDialogWithError() throws Exception {
+        ActivityController<MainActivity> controller = Robolectric.buildActivity(MainActivity.class).setup();
+        ShadowLooper.idleMainLooper();
+        com.mans.maqtanyati.ui.PinDialog.show(controller.get(), null, null);
+        ShadowLooper.idleMainLooper();
+        android.app.Dialog dialog = org.robolectric.shadows.ShadowDialog.getLatestDialog();
+        View box = dialog.getWindow().getDecorView();
+        android.widget.EditText first = firstField(box);
+        if (first != null) {
+            first.setText("12");
+        }
+        ShadowLooper.idleMainLooper();
+        box.measure(View.MeasureSpec.makeMeasureSpec(1233, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(2673, View.MeasureSpec.AT_MOST));
+        int h = Math.max(1, box.getMeasuredHeight());
+        box.layout(0, 0, 1233, h);
+        ShadowLooper.idleMainLooper();
+        Bitmap bitmap = Bitmap.createBitmap(1233, h, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        canvas.drawColor(0xFFEEF2F0);
+        box.draw(canvas);
+        File target = new File(OUT, "9-pin-dialog-error.png");
+        FileOutputStream out = new FileOutputStream(target);
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, out);
+        out.close();
+    }
+
+    private android.widget.EditText firstField(View root) {
+        if (root instanceof android.widget.EditText) return (android.widget.EditText) root;
+        if (root instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) root;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                android.widget.EditText found = firstField(group.getChildAt(i));
+                if (found != null) return found;
+            }
+        }
+        return null;
+    }
 }
